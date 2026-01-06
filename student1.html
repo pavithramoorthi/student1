@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Student App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+      }
+      header {
+        background: #2563eb;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 20px;
+      }
+      .container {
+        padding: 15px;
+      }
+      .card {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      input,
+      button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+      button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        font-size: 16px;
+      }
+      .student {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .delete {
+        background: red;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      footer {
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        background: white;
+        display: flex;
+        justify-content: space-around;
+        border-top: 1px solid #ddd;
+      }
+      footer button {
+        background: none;
+        color: #2563eb;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>📘 Student App</header>
+
+    <div class="container" id="home">
+      <div class="card">
+        <h3>Add Student</h3>
+        <input id="name" placeholder="Student Name" />
+        <input id="course" placeholder="Course" />
+        <button onclick="addStudent()">Add</button>
+      </div>
+
+      <div class="card">
+        <h3>Students</h3>
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <footer>
+      <button onclick="showHome()">🏠 Home</button>
+      <button onclick="clearAll()">🗑 Clear</button>
+    </footer>
+
+    <script>
+      let students = JSON.parse(localStorage.getItem("students")) || [];
+
+      function addStudent() {
+        let name = document.getElementById("name").value;
+        let course = document.getElementById("course").value;
+
+        if (!name || !course) {
+          alert("Fill all fields");
+          return;
+        }
+
+        students.push({ name, course });
+        localStorage.setItem("students", JSON.stringify(students));
+        document.getElementById("name").value = "";
+        document.getElementById("course").value = "";
+        render();
+      }
+
+      function render() {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        students.forEach((s, i) => {
+          list.innerHTML += `
+                <div class="student">
+                    <div>
+                        <b>${s.name}</b><br>
+                        <small>${s.course}</small>
+                    </div>
+                    <button class="delete" onclick="remove(${i})">Delete</button>
+                </div>
+            `;
+        });
+      }
+
+      function remove(i) {
+        students.splice(i, 1);
+        localStorage.setItem("students", JSON.stringify(students));
+        render();
+      }
+
+      function clearAll() {
+        if (confirm("Delete all students?")) {
+          localStorage.clear();
+          students = [];
+          render();
+        }
+      }
+
+      function showHome() {
+        render();
+      }
+
+      render();
+    </script>
+  </body>
+</html>
